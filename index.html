@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine?</title>
+
+<style>
+body {
+    background: linear-gradient(to bottom right, #ff9a9e, #fecfef);
+    font-family: Arial, sans-serif;
+    text-align: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+/* Image */
+img {
+    width: 270px;
+    height: 270px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 6px solid white;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    margin-bottom: 20px;
+    display: none;
+}
+
+/* Main text */
+h1 {
+    font-size: 3.75rem;
+    color: white;
+    margin: 20px;
+    min-height: 90px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    word-spacing: 15px;      /* bigger space between words */
+    letter-spacing: 2px;     /* slight space between letters */
+    white-space: pre-wrap;   /* preserves spaces */
+}
+
+/* Buttons */
+.buttons {
+    display: none;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+button {
+    font-size: 2.4rem;
+    padding: 30px 50px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#yesBtn {
+    background-color: #ff4d6d;
+    color: white;
+}
+
+#noBtn {
+    background-color: #555;
+    color: white;
+}
+
+/* Countdown */
+#countdown {
+    font-size: 4rem;
+    color: white;
+    position: absolute;
+}
+
+/* Hearts */
+.heart {
+    position: absolute;
+    font-size: 30px;
+    animation: floatUp 3s linear forwards;
+}
+
+/* Raindrops */
+.raindrop {
+    position: absolute;
+    font-size: 24px;
+    color: #4da6ff;
+    animation: rain 3s linear forwards;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-200px); opacity: 0; }
+}
+
+@keyframes rain {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(300px); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1c9c13b0b6.mp3?filename=romantic-piano-110524.mp3" type="audio/mp3">
+</audio>
+
+<div id="countdown">3</div>
+
+<img src="georgina.jpg" alt="Georgina" id="photo">
+
+<h1 id="mainText"></h1>
+
+<div class="buttons" id="buttonContainer">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const mainText = document.getElementById("mainText");
+const buttonContainer = document.getElementById("buttonContainer");
+const countdownEl = document.getElementById("countdown");
+const photo = document.getElementById("photo");
+const music = document.getElementById("music");
+
+let noClicks = 0;
+let yesScale = 1;
+const question = "Georgina, will you be my Valentine? ❤️";
+
+/* Start music on first click */
+document.body.addEventListener("click", () => {
+    music.play().catch(() => {});
+}, { once: true });
+
+/* Countdown */
+let count = 3;
+const countdownTimer = setInterval(() => {
+    count--;
+    if (count > 0) {
+        countdownEl.innerText = count;
+    } else {
+        clearInterval(countdownTimer);
+        countdownEl.style.display = "none";
+        startTyping();
+    }
+}, 1000);
+
+/* Typing animation by words */
+function startTyping() {
+    photo.style.display = "block";
+
+    const words = question.split(" ");
+    let i = 0;
+    mainText.innerText = "";
+
+    const typing = setInterval(() => {
+        mainText.innerText += words[i] + " ";
+        i++;
+        if (i >= words.length) {
+            clearInterval(typing);
+            buttonContainer.style.display = "flex";
+        }
+    }, 350);
+}
+
+/* YES click */
+yesBtn.addEventListener("click", () => {
+    buttonContainer.style.display = "none";
+    mainText.innerText = "Yay ❤️";
+
+    for (let i = 0; i < 40; i++) {
+        createHeart();
+    }
+});
+
+/* NO click */
+noBtn.addEventListener("click", () => {
+    if (noClicks < 2) {
+        noClicks++;
+        yesScale += 0.4;
+        yesBtn.style.transform = `scale(${yesScale})`;
+        rainEffect();
+    }
+
+    if (noClicks >= 2) {
+        noBtn.style.display = "none";
+    }
+});
+
+/* Heart effect */
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = Math.random() * window.innerHeight + "px";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 3000);
+}
+
+/* Rain effect */
+function rainEffect() {
+    for (let i = 0; i < 30; i++) {
+        const drop = document.createElement("div");
+        drop.className = "raindrop";
+        drop.innerHTML = "💧";
+        drop.style.left = Math.random() * window.innerWidth + "px";
+        drop.style.top = Math.random() * window.innerHeight + "px";
+        document.body.appendChild(drop);
+        setTimeout(() => drop.remove(), 3000);
+    }
+}
+</script>
+
+</body>
+</html>
